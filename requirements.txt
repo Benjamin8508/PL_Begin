@@ -1,0 +1,11 @@
+numpy>=2.0
+scipy>=1.13
+matplotlib>=3.8
+scikit-image>=0.24
+scikit-fem>=10
+scikit-fmm>=2024.5
+xraydb>=4.5
+pytest>=8
+nbformat>=5
+jupyterlab>=4
+ipykernel>=6

@@ -1,7 +1,12 @@
 """Pattern metrology on simulated resist: CD, LER/LWR, PSD, stochastic defects."""
 from __future__ import annotations
 
+import warnings
+
 import numpy as np
+
+warnings.filterwarnings("ignore", message="Mean of empty slice")
+warnings.filterwarnings("ignore", message="Degrees of freedom <= 0")
 
 
 def footprint(remaining, substrate, top, grid, height_frac=0.5):

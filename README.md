@@ -7,12 +7,19 @@
 ```bash
 pip install numpy scipy matplotlib scikit-image scikit-fem scikit-fmm xraydb pytest
 python -m pytest -q tests/          # 물리 검증 5개
-python examples/ex1_euv_over_step.py
-python examples/ex2_iline_rdl_topography.py
-python examples/ex3_formulation_stochastics.py   # 약 5분 (2코어 기준)
-python examples/ex4_package_warpage.py
+jupyter lab notebooks/
 ```
-결과 그림과 CSV는 `out/` 폴더에 저장됩니다.
+결과 그림은 `out/` 폴더에도 저장됩니다.
+
+## 노트북 (물리 설명 + 실행 결과 포함)
+| 노트북 | 내용 | 실행 시간 (2코어) |
+|---|---|---|
+| `01_optics_and_EUV_topography.ipynb` | 회절·레일리 해상도, Abbe 결상과 조명(conventional vs dipole), 막 내부 흡수·정재파, 평탄화(DOP), 15 nm 단차 위 EUV CAR/MOR | 약 1분 |
+| `02_packaging_RDL_iline.ipynb` | Dill ABC 표백, 고반사 Cu 위 swing curve, 3 µm Cu 단차 위 2/2 µm RDL의 노광량 공정창 | 약 30초 |
+| `03_resist_formulation_stochastics.ipynb` | 조성 → EUV 흡수(xraydb), 광자 세기, CAR/MOR 화학 방정식, stochastic cliff, PAG·quencher 배합 → RLS 평면 | 약 5분 |
+| `04_package_thermomechanics.ipynb` | 열탄성 FEM 지배 방정식, Timoshenko 검증, Mori-Tanaka/Kerner/Lewis-Nielsen 복합재, EMC·underfill 배합 → 휨·응력, 다이 발열 | 약 15초 |
+
+라이브러리 본체(`semisim/*.py`)는 노트북에서 import해 쓰는 모듈이라 `.py`로 유지했습니다.
 
 ## 구조
 | 모듈 | 역할 | 주요 라이브러리 |
