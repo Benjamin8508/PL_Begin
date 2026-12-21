@@ -1,40 +1,44 @@
-# semisim — 고단차 패터닝 & 패키징 열·기계 시뮬레이션 툴킷 (v0.1)
+# semisim — Simulation toolkit for patterning on high topography and package thermo-mechanics (v0.1)
 
-포토 소재와 패키징 소재의 **배합(formulation) 변수 → 공정 결과**를 물리 기반으로 연결하는 Python 툴킷입니다.
-결과의 절대값보다는 경향과 메커니즘을 이해하는 데 맞춰 설계했습니다. 정량 예측에 쓰려면 먼저 실측 데이터로 보정(calibration)해야 합니다.
+A Python toolkit that links **formulation variables of lithography and packaging materials to process outcomes** through physics-based models.
+It is designed for understanding trends and mechanisms, not for predicting absolute values. Quantitative use requires calibration against measured data first.
 
-## 설치
+## About this project
+This is a short self-directed project. I used it to explore how far a background in computational physics and statistical data analysis carries into lithography and packaging materials.
+The code was written with AI coding tools. My own role was interpreting the results in light of the underlying physics and the literature.
+
+## Installation
 ```bash
 pip install numpy scipy matplotlib scikit-image scikit-fem scikit-fmm xraydb pytest
-python -m pytest -q tests/          # 물리 검증 5개
+python -m pytest -q tests/          # 5 physics validation tests
 jupyter lab notebooks/
 ```
-결과 그림은 `out/` 폴더에도 저장됩니다.
+Result figures are also saved to the `out/` folder.
 
-## 노트북 (물리 설명 + 실행 결과 포함)
-| 노트북 | 내용 | 실행 시간 (2코어) |
+## Notebooks (physics explanations and executed results)
+| Notebook | Contents | Run time (2 cores) |
 |---|---|---|
-| `01_optics_and_EUV_topography.ipynb` | 회절·레일리 해상도, Abbe 결상과 조명(conventional vs dipole), 막 내부 흡수·정재파, 평탄화(DOP), 15 nm 단차 위 EUV CAR/MOR | 약 1분 |
-| `02_packaging_RDL_iline.ipynb` | Dill ABC 표백, 고반사 Cu 위 swing curve, 3 µm Cu 단차 위 2/2 µm RDL의 노광량 공정창 | 약 30초 |
-| `03_resist_formulation_stochastics.ipynb` | 조성 → EUV 흡수(xraydb), 광자 세기, CAR/MOR 화학 방정식, stochastic cliff, PAG·quencher 배합 → RLS 평면 | 약 5분 |
-| `04_package_thermomechanics.ipynb` | 열탄성 FEM 지배 방정식, Timoshenko 검증, Mori-Tanaka/Kerner/Lewis-Nielsen 복합재, EMC·underfill 배합 → 휨·응력, 다이 발열 | 약 15초 |
+| `01_optics_and_EUV_topography.ipynb` | Diffraction and Rayleigh resolution, Abbe imaging and illumination (conventional vs dipole), absorption and standing waves in the film, planarization (DOP), EUV CAR/MOR over a 15 nm step | ~1 min |
+| `02_packaging_RDL_iline.ipynb` | Dill ABC bleaching, swing curve on highly reflective Cu, dose process window for 2/2 µm RDL over a 3 µm Cu step | ~30 s |
+| `03_resist_formulation_stochastics.ipynb` | Composition → EUV absorption (xraydb), photon counting, CAR/MOR chemistry equations, the stochastic cliff, PAG/quencher formulation → RLS plane | ~5 min |
+| `04_package_thermomechanics.ipynb` | Governing equations of thermo-elastic FEM, Timoshenko validation, Mori–Tanaka/Kerner/Lewis–Nielsen composites, EMC/underfill formulation → warpage and stress, die heating | ~15 s |
 
-라이브러리 본체(`semisim/*.py`)는 노트북에서 import해 쓰는 모듈이라 `.py`로 유지했습니다.
+The library itself (`semisim/*.py`) is kept as Python modules that the notebooks import.
 
-## 구조
-| 모듈 | 역할 | 주요 라이브러리 |
+## Structure
+| Module | Role | Main libraries |
 |---|---|---|
-| `topography.py` | 단차·트렌치 기판, 스핀코팅 평탄화 모델 (DOP) | scipy.ndimage |
-| `materials.py` | 광학상수 n+ik (EUV는 조성에서 계산), 패키지 재료 DB | **xraydb** |
-| `optics.py` | 부분 결맞음 Abbe 결상 + 디포커스, 박막 정재파·swing curve | numpy.fft |
-| `resist.py` | 광자 shot noise, PAG/quencher/클러스터 무질서, 2차전자 blur, PEB 반응-확산, Dill 표백, Mack 현상 | scipy, **scikit-fmm** |
-| `metrics.py` | CD, LER/LWR(3σ), PSD, bridge/break 확률 | numpy |
-| `pipeline.py` | 위 단계를 묶은 `PatterningConfig` → `run()` | |
-| `formulation.py` | 레지스트 레시피 → 모델 파라미터; 필러 충전 고분자 (Mori-Tanaka, Kerner/Turner, Lewis-Nielsen) | xraydb |
-| `thermomech.py` | 2D plane-strain FEM: 열전도 + 열탄성 (Tg 전후 α1/α2), warpage·응력 | **scikit-fem** |
-| `viz.py` | 단면·평면도·응력맵 플롯 | matplotlib |
+| `topography.py` | Step and trench substrates, spin-coat planarization model (DOP) | scipy.ndimage |
+| `materials.py` | Optical constants n+ik (EUV values computed from composition), package material database | **xraydb** |
+| `optics.py` | Partially coherent Abbe imaging with defocus, thin-film standing waves and swing curve | numpy.fft |
+| `resist.py` | Photon shot noise, PAG/quencher/cluster disorder, secondary-electron blur, PEB reaction–diffusion, Dill bleaching, Mack development | scipy, **scikit-fmm** |
+| `metrics.py` | CD, LER/LWR (3σ), PSD, bridge/break probabilities | numpy |
+| `pipeline.py` | `PatterningConfig` → `run()`, chaining the steps above | |
+| `formulation.py` | Resist recipe → model parameters; filled polymers (Mori–Tanaka, Kerner/Turner, Lewis–Nielsen) | xraydb |
+| `thermomech.py` | 2D plane-strain FEM: heat conduction + thermo-elasticity (α1/α2 around Tg), warpage and stress | **scikit-fem** |
+| `viz.py` | Cross-section, top-view and stress-map plots | matplotlib |
 
-## 최소 사용 예
+## Minimal examples
 ```python
 from semisim import pipeline as P, resist as R, formulation as fm
 
@@ -51,13 +55,13 @@ res = tm.solve(tm.flip_chip_package(mats={"bump_layer": uf}), T_ref=150, T_unifo
 print(tm.warpage_um(res))
 ```
 
-## 검증 (tests/)
-- 빈 마스크(open frame) 강도 = 1
-- 결맞음 3-빔 결상 = 해석해 |½ − (2/π)cos|²
-- swing curve 주기 = λ/2n
-- Si/Cu 이중층 곡률: FEM vs Timoshenko 해석해, 오차 0.6%
-- 복합재 모델의 극한값 (필러 0 wt%이면 매트릭스 물성, 그 외에는 두 상 물성 사이)
+## Validation (tests/)
+- Open-frame (clear mask) intensity = 1
+- Coherent three-beam image = analytical |½ − (2/π)cos|²
+- Swing-curve period = λ/2n
+- Si/Cu bilayer curvature: FEM vs Timoshenko analytical solution, 0.6% error
+- Limits of the composite models (0 wt% filler gives the matrix properties; otherwise values lie between the two phases)
 
-## 알려진 한계
-스칼라 광학, thin-mask 근사(EUV mask-3D 효과 없음), 토포그래피 측벽 산란 무시, 선형탄성(점탄성·cure 수축·크리프 없음), 2D plane strain, 응력 특이점 근방 값의 메시 의존성.
-기본 파라미터는 대표값이므로 실측으로 보정해야 합니다. 자세한 내용은 해석 가이드 PDF에 정리했습니다.
+## Known limitations
+Scalar optics, thin-mask approximation (no EUV mask-3D effects), scattering from topography sidewalls neglected, linear elasticity (no viscoelasticity, cure shrinkage or creep), 2D plane strain, and mesh dependence of stresses near singular points.
+Default parameters are representative values and must be calibrated against measurements. Details are in the interpretation guide (`docs/`, in Korean).
