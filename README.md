@@ -10,6 +10,7 @@ The code was written with AI coding tools. My own role was interpreting the resu
 ## Installation
 ```bash
 pip install numpy scipy matplotlib scikit-image scikit-fem scikit-fmm xraydb pytest
+pip install pyscf geometric rdkit pandas      # only for notebook 05 (DFT)
 python -m pytest -q tests/          # 5 physics validation tests
 jupyter lab notebooks/
 ```
@@ -22,6 +23,7 @@ Result figures are also saved to the `out/` folder.
 | `02_packaging_RDL_iline.ipynb` | Dill ABC bleaching, swing curve on highly reflective Cu, dose process window for 2/2 µm RDL over a 3 µm Cu step | ~30 s |
 | `03_resist_formulation_stochastics.ipynb` | Composition → EUV absorption (xraydb), photon counting, CAR/MOR chemistry equations, the stochastic cliff, PAG/quencher formulation → RLS plane | ~5 min |
 | `04_package_thermomechanics.ipynb` | Governing equations of thermo-elastic FEM, Timoshenko validation, Mori–Tanaka/Kerner/Lewis–Nielsen composites, EMC/underfill formulation → warpage and stress, die heating | ~15 s |
+| `05_dft_euv_resist_chemistry.ipynb` | DFT descriptors of EUV resist chemistry (PySCF): matrix ionization, PAG electron affinity (sulfonium vs iodonium), PFAS vs PFAS-free acid strength, protecting-group cleavage, Sn–C bond strength in metal-oxide resists; mapped onto the stochastic patterning model to see which changes move the RLS curve | ~3 min with the cached DFT results (~1.5 h to recompute all DFT on 2 cores) |
 
 The library itself (`semisim/*.py`) is kept as Python modules that the notebooks import.
 
@@ -36,6 +38,7 @@ The library itself (`semisim/*.py`) is kept as Python modules that the notebooks
 | `pipeline.py` | `PatterningConfig` → `run()`, chaining the steps above | |
 | `formulation.py` | Resist recipe → model parameters; filled polymers (Mori–Tanaka, Kerner/Turner, Lewis–Nielsen) | xraydb |
 | `thermomech.py` | 2D plane-strain FEM: heat conduction + thermo-elasticity (α1/α2 around Tg), warpage and stress | **scikit-fem** |
+| `dft.py` | Small-molecule DFT workflow (RDKit geometry → PBE optimization → B3LYP single points, optional PCM film), cached in `data/dft_cache.json`; `scripts_run_dft.py` recomputes it | **PySCF**, geomeTRIC, RDKit |
 | `viz.py` | Cross-section, top-view and stress-map plots | matplotlib |
 
 ## Minimal examples

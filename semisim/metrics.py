@@ -92,3 +92,35 @@ def defects(fp_bottom, grid, pitch, n_lines, cd_design, line_left=0.0):
     p_break = float(np.mean(~fp_bottom[lines, :]))
     p_bridge = float(np.mean(fp_bottom[spaces, :]))
     return dict(p_break=p_break, p_bridge=p_bridge)
+
+
+def site_margins(tdev, substrate, top, grid, pitch, n_lines, cd_design, dev_time,
+                 height_frac=0.05, line_left=0.0):
+    """Continuous per-site failure margins from development arrival times.
+
+    The development front arrival time t(x) is a first-passage time through
+    the random dissolution-rate medium. At the same sites `defects()` uses:
+
+        bridge  g = ln(t_space / t_dev)   (fails if the bottom is reached too late)
+        break   g = ln(t_dev / t_line)    (fails if the line bottom is reached in time)
+
+    failure  <=>  g > 0, exactly matching p_bridge / p_break. g is a continuous
+    'distance to failure', so its distribution tail can be extrapolated far
+    below the 1/N resolution of counting failures. Returns arrays (n_lines, ny)."""
+    z_cut = substrate + height_frac * (top - substrate)
+    iz = np.clip(np.floor(z_cut / grid.dz).astype(int), 0, grid.nz - 1)
+    x = grid.x
+    Lx = grid.nx * grid.dx
+
+    def col(xc):
+        return int(np.argmin(np.abs(((x - xc + Lx / 2) % Lx) - Lx / 2)))
+
+    lines = [col(line_left + i * pitch + cd_design / 2) for i in range(n_lines)]
+    spaces = [col(line_left + i * pitch + cd_design + (pitch - cd_design) / 2) for i in range(n_lines)]
+    iy = np.arange(grid.ny)
+    with np.errstate(divide="ignore"):
+        t_sp = np.array([tdev[c, iy, iz[c, iy]] for c in spaces])
+        t_ln = np.array([tdev[c, iy, iz[c, iy]] for c in lines])
+        g_bridge = np.log(t_sp / dev_time)
+        g_break = np.log(dev_time / t_ln)
+    return dict(bridge=g_bridge, brk=g_break)

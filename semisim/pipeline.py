@@ -121,8 +121,10 @@ def run(cfg: PatterningConfig, keep_fields: bool = True, aerial_cache=None):
                **metrics.roughness(L, R),
                **metrics.defects(fp_bot, grid, cfg.pitch, cfg.n_lines, cd_design),
                L=L, R=R, fp_mid=fp_mid, fp_bot=fp_bot,
+               margins=metrics.site_margins(tdev, sub, top, grid, cfg.pitch, cfg.n_lines,
+                                            cd_design, m.dev_time),
                absorbed_photons_per_nm3=float(photons[mask3].mean() / grid.voxel_volume),
                runtime_s=time.time() - t0)
     if keep_fields:
-        out.update(I3=I3, inhibitor=inhib, remaining=remaining, mask3=mask3)
+        out.update(I3=I3, inhibitor=inhib, remaining=remaining, mask3=mask3, tdev=tdev)
     return out
